@@ -112,6 +112,57 @@ The home page displays the configuration sections and any warnings (e.g., missin
 
 - Connection test: This button will test a user's connection to the external database. In order to test the connection, it uses the username you provided in the configuration page and it asks you for a password. **The password you provide to test your connection isn't saved to your configuration!** Please note that the validity of the configured schemas name is not included in the test.
 
+#### Health Check
+
+Available since Identity Analytics 3.8.0.
+
+![Database Health Check Page](images/config-interface/db_health_check.png)
+
+The `Health Check` page (`<hostname>/<context>/config/dbcheck`) takes a read-only snapshot of the analytics database: volumetry, index usage, settings and blocked queries. Use it when the portal or the batch gets slow, or before contacting Support: the report contains what Support usually asks for in a DB Check.
+
+- Run a check: Starts a new check. It doesn't change any data and can run while the portal is in use. Only one check runs at a time.
+- Refresh: Updates the list of checks and their status.
+- Started, Status, Duration, Triggered by: When the check started, its status (`Running`, `Succeeded`, `Failed`...), how long it took and who started it.
+- Explore: Opens the report in the page.
+- Download (size of the report): Downloads the report as `HTML report`, `JSON report` or `Plain text`. Attach it to your Support ticket when asked for a DB Check.
+- Delete (bin icon): Deletes a finished check and its report. A running check can be cancelled instead.
+
+![Database Health Check Report](images/config-interface/db_health_check_report.png)
+
+The report starts with a summary (database size, tables, indexes, never-scanned indexes, timeslots, non-default parameters) and the result of the privilege checks, then one tab per topic: `Storage`, `Volumetry`, `Indexes`, `Configuration`, `Runtime`, `Application` and `Sections`. A section that couldn't read everything says so in the report: the check still succeeds.
+
+#### Maintenance
+
+Available since Identity Analytics 3.8.0.
+
+![Database Maintenance Page](images/config-interface/db_maintenance.png)
+
+The `Maintenance` page (`<hostname>/<context>/config/dbmaintenance`) runs `VACUUM ANALYZE` on the tables of the analytics database, so the database statistics stay up to date, and optionally `VACUUM FULL` and `REINDEX`. Each run stores a before/after report.
+
+- Run maintenance: Opens the options of the run, then `Start maintenance` starts it. Only one maintenance runs at a time.
+
+![Run Maintenance Dialog](images/config-interface/db_maintenance_run.png)
+
+- VACUUM FULL: Rewrites each table to give the unused space back to the disk.
+- REINDEX: Rebuilds the indexes of each table.
+
+`VACUUM ANALYZE` always runs, even when both options are cleared.
+
+> [!warning] `VACUUM FULL` locks each table while it is rewritten: the portal and the batch wait on that table until it is done. Run it outside of business hours and outside of the execution plan schedule.
+
+- Refresh, Explore, Download, Delete: Same as for the Health Check page. A running maintenance can be cancelled.
+
+![Database Maintenance Report](images/config-interface/db_maintenance_report.png)
+
+The report lists every table with its status, its size and its index size before and after the run, the dead rows before and after, the space reclaimed and the duration. The `RUNNER LOG` tab shows the log of the run.
+
+#### Health Check and Maintenance limits
+
+- These pages are only available with the built-in database (`database.type: internal`, the default). With an external database, they are hidden: ask your DBA for the equivalent (DB Check scripts, `VACUUM ANALYZE`).
+- They are not available while a data recovery is enabled (`dataRecovery.enabled: true`).
+- The last 20 runs of each page, up to 90 days old, are kept.
+- A check is stopped after 3 hours, a maintenance after 4 hours.
+
 ### Git project
 
 > [!warning] Upon first connection to the `/config` endpoint it is necessary to finalise the configuration by updating the `Username` and the connection password.
