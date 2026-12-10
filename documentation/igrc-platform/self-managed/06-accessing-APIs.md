@@ -178,6 +178,12 @@ The purge API uses the `ida-ops-api` client. Read its secret from the cluster:
 kubectl get secret keycloak-app-realm-admin-credentials -n <IDA_NAMESPACE> -o jsonpath='{.data.ops_manager_client_secret}' | base64 -d
 ```
 
+The secret is kept across upgrades. To set your own value, change the `ops_manager_client_secret` key of this Secret, then run `helm upgrade`:
+
+```bash
+kubectl patch secret keycloak-app-realm-admin-credentials -n <IDA_NAMESPACE> --type merge -p '{"stringData":{"ops_manager_client_secret":"<NEW_SECRET>"}}'
+```
+
 Then get a token as described in [Getting the access token](#getting-the-access-token), with `client_id=ida-ops-api` and this secret.
 
 ### Start a purge
