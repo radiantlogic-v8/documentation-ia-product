@@ -1,7 +1,25 @@
 ---
 title: Release Notes
-description: Descartes R7 Release Notes
+description: Descartes R7 and R7 SP1 Release Notes
 ---
+
+# Release Notes Descartes R7 SP1
+
+> Release date: 2026-12-11
+
+Descartes R7 SP1 is a bug fix release of Descartes R7. The prerequisites don't change: see [Before installing or upgrading](#before-installing-or-upgrading) in the Descartes R7 release notes below (Java 21, Tomcat 11, latest SQL Server JDBC driver).
+
+## Bug fixes
+
+- **BWIPUAR-4186** — Rules with a "matches regular expression" criterion work again
+
+  Since Descartes R7, a rule with a "matches regex" or "does not match regex" criterion (account login, identity attributes...) failed with `Cannot compare left expression of type 'java.lang.Float' with right expression of type 'java.lang.String'`. Reconciliation policies, controls and views using such rules failed too. They now run normally.
+
+## Known vulnerability: CVE-2026-113730 (OGNL)
+
+**BWIPUAR-4147** — Descartes R7 SP1 still ships MyBatis 3.5.19, which embeds OGNL 3.4.4, so vulnerability scanners keep reporting CVE-2026-113730. It can't be exploited in iGRCanalytics. The update to MyBatis 3.6.1 or newer is planned for a later service pack.
+
+Software Bill of Materials of the iGRC components (CycloneDX 1.5 JSON and CSV): [Descartes-R7-SP1-SBOM.zip](./assets/sbom/Descartes-R7-SP1-SBOM.zip)
 
 # Release Notes Descartes R7
 
@@ -28,7 +46,7 @@ Use the latest version of the Microsoft JDBC Driver for SQL Server: we have seen
 
 ### Known vulnerability: CVE-2026-113730 (OGNL)
 
-**BWIPUAR-4128** — Descartes R7 ships MyBatis 3.5.19, which embeds OGNL 3.4.4, so vulnerability scanners report CVE-2026-113730. It can't be exploited in iGRCanalytics. The fix (MyBatis 3.6.1 or newer) is planned for Descartes R7 SP1.
+**BWIPUAR-4128** — Descartes R7 ships MyBatis 3.5.19, which embeds OGNL 3.4.4, so vulnerability scanners report CVE-2026-113730. It can't be exploited in iGRCanalytics. The fix (MyBatis 3.6.1 or newer) is planned for a later service pack.
 
 ## New Features
 

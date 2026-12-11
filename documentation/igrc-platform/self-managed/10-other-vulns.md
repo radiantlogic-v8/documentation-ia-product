@@ -2,6 +2,15 @@
 
 The vulnerabilities listed on this page are reported exclusively against images built on ChainGuard base images. These are **probable false positives, currently under investigation**, and are tracked separately from the [non applicable vulnerabilities](09-non-applicable-vulns.md) list until they have been confirmed one way or the other.
 
+## Version 3.8.2
+
+| ISSUE SEVERITY | PROBLEM TITLE | CVE | IMAGE(S) |
+| :------------- | :------------ | :-: | :------- |
+| HIGH | A flaw was found in libxslt where the attribute type, atype, flags are modified in a way that corrupts internal memory management. When XSLT functions, such as the key() process, result in tree fragments, this corruption... | CVE-2025-7425 | radiantone/ida-apisix-fips:3.6.2 |
+| HIGH | etcd: when client HTTP and gRPC endpoints are split with `--listen-client-http-urls`, the `--client-crl-file` revocation list is not enforced on the gRPC listener. | CVE-2026-59818 | radiantone/ida-etcd-fips:3.6.2 |
+| HIGH | etcd: a user with READ permission on a single key can use the Watch API with `WithFromKey()` to receive events for every key greater than or equal to it. | CVE-2026-73499 | radiantone/ida-etcd-fips:3.6.2 |
+| HIGH | `go.etcd.io/etcd/client/pkg/v3`: TLS handshakes on listeners created by `NewTLSListener` do not enforce a handshake deadline. | CVE-2026-73500 | radiantone/ida-etcd-fips:3.6.2 |
+
 ## Version 3.8.1
 
 | ISSUE SEVERITY | PROBLEM TITLE | CVE | IMAGE(S) |
