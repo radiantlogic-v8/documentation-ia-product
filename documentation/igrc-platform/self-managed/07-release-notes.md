@@ -4,6 +4,38 @@ This page covers release notes for self-managed Identity Analytics. For more inf
 
 See [vulnerability fixes](./08-vulnerability-fixes.md) for the complete list of patch versions that include vulnerability fixes in the images.
 
+## Version 3.8.2
+
+Release date: 2026-12-11
+
+In addition to vulnerability fixes, this release includes the following changes:
+
+- **BWIPUAR-4186** — Rules with a "matches regular expression" criterion work again
+
+  Since IDA 3.8, a rule with a "matches regex" or "does not match regex" criterion (account login, identity attributes...) failed with `Cannot compare left expression of type 'java.lang.Float' with right expression of type 'java.lang.String'`. Reconciliation policies, controls and views using such rules failed too. They now run normally.
+
+- **BWIPUAR-4180** — Execution plans accept data source files larger than 2 GB
+
+  Since IDA 3.8, an execution plan failed in the "prepare data ingestion files" step with `decompressed file exceeds size limit` when a data source file was larger than 2 GB. The batch server now accepts files up to 16 GiB each, and 64 GiB per archive, by default. Both limits can be changed with the Helm values `batch.unzip.maxFileSize` and `batch.unzip.maxTotalSize` (`0` turns a limit off). Plan about twice the data size of free disk on the node running the batch server. The PowerShell data collector still can't package a single file larger than 2 GB.
+
+- **BWIPUAR-4181** — Uploads from the PowerShell data collector no longer fail with HTTP 401
+
+  Tokens of the `extractor` Keycloak client, used by the PowerShell data collector, were rejected by the upload endpoint (`/ida/upload`) with HTTP 401. The `extractor` client now gets the right audience, and uploads work.
+
+- **SHS-10** — FIPS Keycloak: a password that is too short now shows the password policy message
+
+  With the FIPS Keycloak image, setting a password shorter than the minimum length (Forgot password, Update password, or a reset from the Admin Console) showed a "Something went wrong with your request" page instead of the minimum length message. The policy message is shown again. The short password was refused in both cases.
+
+> Recommended versions:
+>
+> - `Shared Services`: 3.6.2
+> - `CNPG`: 1.30
+> - `PostgreSQL`: 18.7
+
+See [vulnerability fixes](./08-vulnerability-fixes.md) for additional details.
+
+Software Bill of Materials (CycloneDX 1.5 JSON, all IDA 3.8.2 and Shared Services 3.6.2 container images): [IDA-3.8.2-SBOM.zip](./assets/sbom/IDA-3.8.2-SBOM.zip)
+
 ## Version 3.8.1
 
 Release date: 2026-11-23
