@@ -7,7 +7,7 @@ description: Descartes R7 and R7 SP1 Release Notes
 
 > Release date: 2026-12-11
 
-Descartes R7 SP1 is a bug fix release of Descartes R7. The prerequisites don't change: see [Before installing or upgrading](#before-installing-or-upgrading) in the Descartes R7 release notes below (Java 21, Tomcat 11, latest SQL Server JDBC driver).
+Descartes R7 SP1 is a bug fix release of Descartes R7. Prerequisites can be found in [Before installing or upgrading](#before-installing-or-upgrading) in the Descartes R7 release notes below (Java 21, Tomcat 11, latest SQL Server JDBC driver).
 
 ## Bug fixes
 
