@@ -211,24 +211,44 @@ The key file must be readable by the account that runs Tomcat and must not be re
 
 ##### Encrypt Tomcat Datasource passwords
 
-1. Navigate to the folder `<TOMCAT_HOME>\lib`
-2. Use the previously generated key to encrypt password of your database access using the following command line. Do this for both, Identity Ledger & Workflow service account passwords.
+Encrypt the password of each database service account: Identity Ledger and Workflow. Run the command from `<TOMCAT_HOME>\lib`, with the key created in the previous step. On Linux, replace `;` with `:` in `-cp`.
 
-On 4.x:
+The command depends on the Tomcat Add-ons version. It also sets the `connectionProperties` value to use in the next step:
+
+| Tomcat Add-ons version | Encryption | `connectionProperties` |
+| --- | --- | --- |
+| 4.1.1 and later, 5.1.1 and later (recommended) | AES-256-GCM | `algorithm=AES;mode=GCM;padding=NoPadding` |
+| 4.1.0 and earlier, 5.1.0 and earlier, 3.x | AES-ECB | `algorithm=AES;mode=ECB;padding=PKCS5PADDING` |
+
+**4.1.1 and later, 5.1.1 and later**
+
+```sh
+java -cp tomcat-addons-secure-datasource-4.x.x.jar;tomcat-addons-common-4.x.x.jar com.github.ncredinburgh.tomcat.Main encryptPassword "<clear password>" <TOMCAT_HOME>\conf\db.key
+```
+
+On 5.x, use the `5.x.x` version of both JARs.
+
+**4.1.0 and earlier, 5.1.0 and earlier**
 
 ```sh
 java -cp tomcat-addons-secure-datasource-4.x.x.jar;tomcat-addons-common-4.x.x.jar com.github.ncredinburgh.tomcat.Main encryptPassword "<clear password>" AES ECB PKCS5PADDING <TOMCAT_HOME>\conf\db.key
 ```
 
-On 5.x, use the `5.x.x` JARs in the same command.
+On 5.x, use the `5.x.x` version of both JARs.
 
-On 3.x:
+**3.x**
 
 ```sh
 java -jar bw-tomcat-9.0.x-addons.java17-3.x.x.jar encryptPassword "<clear password>" AES ECB PKCS5PADDING <TOMCAT_HOME>\conf\db.key
 ```
 
-The encrypted value will be used in next steps.
+The command prints the encrypted password. Copy it into the `password` attribute in the next step.
+
+> **Note:** `connectionProperties` must match the command that encrypted the password, and `mode` must always be set. Otherwise Tomcat cannot decrypt the password.
+>
+> AES-GCM detects a modified value or a wrong key. ECB does not. From 4.1.1 and 5.1.1, a password encrypted with ECB still works, and Tomcat logs a warning at startup. To move to AES-GCM, encrypt the password again with the short command and change `connectionProperties`.
+>
+> With `mode=GCM`, AES and NoPadding are always used, whatever the `algorithm` and `padding` values.
 
 ##### Update datasource with encrypted credentials
 
@@ -290,12 +310,12 @@ The deployment descriptor that contains JNDI data source information from genera
 Edit this file to change/add parameters corresponding database information:
 
 - `factory: com.github.ncredinburgh.tomcat.SecureDataSourceFactory`
-- `connectionProperties: algorithm=AES;mode=ECB;padding=PKCS5PADDING;keyFilename=<TOMCAT_HOME>/conf/db.key`
+- `connectionProperties: algorithm=AES;mode=GCM;padding=NoPadding;keyFilename=<TOMCAT_HOME>/conf/db.key` when the password was encrypted by the default AES-GCM command, from 4.1.1 or 5.1.1. On 3.x, on 4.1.0 and earlier, on 5.1.0 and earlier, or when the password was encrypted with `AES ECB PKCS5PADDING`, use `algorithm=AES;mode=ECB;padding=PKCS5PADDING;keyFilename=<TOMCAT_HOME>/conf/db.key`
 - `username`: change with the appropriate values (one for Identity Ledger and one for workflow)
 - `password`: copy paste the encrypted values from command described [here](#encrypt-tomcat-datasource-passwords)
 - `url`: the url to the database including the `__HOSTNAME__`: your database server name, `__PORT__`: your database listen port, and `__DATABASE__`: your database instance name
 
-After update, you should have deployment descriptor that looks along the lines of:
+After update, you should have a deployment descriptor that looks along the lines of the sample below. The sample uses AES-GCM, which is the default from 4.1.1 and 5.1.1. On 3.x, on 4.1.0 and earlier, on 5.1.0 and earlier, or for a password encrypted with `AES ECB PKCS5PADDING`, both resources use `algorithm=AES;mode=ECB;padding=PKCS5PADDING`.
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -322,7 +342,7 @@ After update, you should have deployment descriptor that looks along the lines o
       username="__USER__"
       password="__ENCRYPTED_PASSWORD__"
       url="jdbc:sqlserver://__HOSTNAME__:__PORT__;databaseName=__DATABASE__"
-      connectionProperties="algorithm=AES;mode=ECB;padding=PKCS5PADDING;keyFilename=<TOMCAT_HOME>/conf/db.key"
+      connectionProperties="algorithm=AES;mode=GCM;padding=NoPadding;keyFilename=<TOMCAT_HOME>/conf/db.key"
     />
 
    <!-- Workflow Database connections pool -->
@@ -344,7 +364,7 @@ After update, you should have deployment descriptor that looks along the lines o
       username="__USER__"
       password="__ENCRYPTED_PASSWORD__"
       url="jdbc:sqlserver://__HOSTNAME__:__PORT__;databaseName=__DATABASE__"
-      connectionProperties="algorithm=AES;mode=ECB;padding=PKCS5PADDING;keyFilename=<TOMCAT_HOME>/conf/db.key"
+      connectionProperties="algorithm=AES;mode=GCM;padding=NoPadding;keyFilename=<TOMCAT_HOME>/conf/db.key"
     />
 </Context>
 ```
