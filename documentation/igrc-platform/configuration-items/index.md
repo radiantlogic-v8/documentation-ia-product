@@ -23,7 +23,7 @@ In the Identity Ledger:
 ![CI sample schema](../configuration-items/images/ci_sample_schema.png "CI sample schema")
 
 > [!note]
-> To load the CIs of a ServiceNow CMDB, see [CMDB Configuration Items Data Correlation](../../../iap-3.8/identity-analytics/integration-guide/09-cmdb/). This page describes the CI concept itself and how to load your own CIs with a collector.
+> To load the CIs of a ServiceNow CMDB, see [CMDB Configuration Items Data Correlation](../../iap-3.8/identity-analytics/integration-guide/09-cmdb/). This page describes the CI concept itself and how to load your own CIs with a collector.
 
 ## Collect
 
@@ -72,13 +72,13 @@ Family and type are free values. Use the same values in all your collectors: vie
 ![Parameters tab](../configuration-items/images/ci_target_parameters.png "Parameters tab")
 
 > [!note]
-> CIs have no custom attributes. Use [metadata](../metadata) to store more information on a CI.
+> CIs have no custom attributes. Use [metadata](./metadata) to store more information on a CI.
 
 #### Manager and Resolution tabs
 
 As for applications or repositories, you can set the managers of a CI (manager HR code, expertise domain, delegation, dates...) and the rules used to find the manager identity when the HR code isn't available.
 
-You can also set the managers of a CI with the [Manager target](../collector/04-components/target#manager-target), in its *Configuration item* mode.
+You can also set the managers of a CI with the [Manager target](./collector/04-components/target#manager-target), in its *Configuration item* mode.
 
 ### Configuration item (CI) link target
 
@@ -114,7 +114,7 @@ Load the links from **child to parent**: the source is the element that supports
 - the Tomcat server → the business application CI it runs,
 - each Identity Analytics resource (application, repository) → its own CI.
 
-This is the convention of the CMDB pages and of the ServiceNow CMDB connector (see [CMDB Configuration Items Data Correlation](../../../iap-3.8/identity-analytics/integration-guide/09-cmdb/)). With it, the hierarchical join of a resource returns all the CIs above it, and the page of a CI shows all the resources below it, so all the accesses that have an impact on it.
+This is the convention of the CMDB pages and of the ServiceNow CMDB connector (see [CMDB Configuration Items Data Correlation](../../iap-3.8/identity-analytics/integration-guide/09-cmdb/)). With it, the hierarchical join of a resource returns all the CIs above it, and the page of a CI shows all the resources below it, so all the accesses that have an impact on it.
 
 #### Indirect links
 
